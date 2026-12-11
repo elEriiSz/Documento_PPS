@@ -76,16 +76,7 @@
   El objetivo central de este trabajo será la implementación de \emph{exchanges} que posibiliten el intercambio de mensajes de control que permita a los participantes postear mensajes con instrucciones de forma que todos los participantes puedan notificar sus intenciones, y que el resto pueda actuar en consecuencia de estos mensajes. Esta infraestructura puede pensarse como la separación entre canales de comunicación dedicados, y específicos, para control y datos.
   
 \section{Desarrollo}
-    Para lograr el objetivo de este trabajo se le dio al estudiante las siguientes consignas:  
-  \begin{itemize}
-    \item Explicitar la notacion a utilizar
-    \item Pensar en casos de uso entre los agentes
-    \item Pensar cuales son las comunicaciones a las cuales hay que darle respuesta
-    \item Pensar cuales son las situaciones a las cuales hay que darle respuesta
-    \item Pensar en el diseño arquitectural de los canales
-  \end{itemize}
- \subsection{Consignas}
- \subsubsection{Notacion utilizada}
+ \subsection{Notacion utilizada}
  Las notaciones utilizadas para esta tarea es la de Diseño y Modelo mediante la utilizacion del lenguaje UML (Universal Model Language). El profesor sugirio al alumno que profundizara su comprension del lenguaje mediante la lectura de \emph{The unified modeling language user guide, \cite{booch98}} ya que este le permitiria pensar y plasmar de una forma convencional y entendible cada una de las consignas. Dentro del Diseño y Modelo se utilizan para modelar principalmente las vistas de lado izquierdo de la figura 2, es decir los modelos logicos.
    \begin{figure}[H]
      \centering
@@ -93,103 +84,68 @@
      \caption{Modelando la arquitectura de un sistema, \cite[Page 351]{booch98}}
      \label{fig:mi_etiqueta2}
    \end{figure}
-  
-
- \subsubsection{Casos de uso entre los agentes}
-  Los casos de uso que habria entre agentes vienen muy ligados al inicio y finalizacioinc controlada de cada uno de los agentes. Mas detalladamente:
+ \subsection{Casos de uso}
+  Los casos de uso del sistema frente a diversas finalizaciones se encuentran establecidos de la siguiente forma:
   \begin{itemize}
-    \item \textbf{Deteccion temprana de la ejecucion del SUT: }Cuando se detecta la invalidez de una propiedad, el agente \emph{RT-Monitor} debe enviar un mensaje de terminacion al resto de agentes que interactuan con el, haciendo que terminen su funcionamiento de forma ordenada.
-    \item \textbf{Sincronizacion de arranque: } Para que la "constelacion" funcione correctamente, los agentes consumidores tienen que ejecutarse antes que los productores. Cuando los consumidores esten listos para recibir datos, estos enviarian un mensaje a los demas agentes avisandoles que pueden comenzar su ejecucion. 
-    \item \textbf{Fnalizacion ordenada del analisis: } Cuando se termina de ejecutar una analisis, el agente \emph{Event Reader} envia un mensaje a los agentes \emph{Results Logger} y \emph{Analysis stats} para que puedan terminar el reporte de forma correcta e iniciar uno nuevo.
+    \item \textbf{Finalizacion correcta: }Cuando se detecta la invalidez de una propiedad, el agente \emph{RT-Monitor} envia un mensaje de terminacion al resto de agentes que interactuan con el, haciendo que terminen su funcionamiento de la forma mas ordenada posible.
+    \item \textbf{Error fatal en monitor: }Cuando ocurre un error en el monitor que no permite la ejecucion correcta del sistema, este envia una \emph{poison pill} para terminar de forma segura los agentes. 
+    \item \textbf{Error fatal en agentes: }Cuando ocurre un error en los agentes que no permite la ejecucion correcta del sistema, estos no tienen forma de avisar que no se estan ejecutando y por ende el sistema sigue andando como si funcionaran. 
+    \item \textbf{Error fatal en reporter: }Cuando ocurre un error en el \emph{RT-Reporter} que no permite la ejecucion correcta del sistema, actualmente no trasmite ningun evento tipo \emph{poison pill} y por ende el \emph{RT-Monitor} sigue a la espera de eventos.
   \end{itemize}
+  Las interacciones actuales del sistema actual pueden ser descriptas de forma simple usando UML:
 
-  \subsubsection{Comunicaciones para dar respuesta}
-    Las principales comunicaciones a las cuales los agentes pueden ser del siguiente tipo:
-   \begin{itemize}
-    \item \textbf{Mensajes por asercion fallida: }Estas comunicaciones son las que tienen mayor prioridad, ya que cuando una propiedad tiene como veredicto que fallo, el protocolo a seguir es que el resto de participantes detengan sus procesos. 
-    \item \textbf{Notificacion de intenciones y estado de agentes: }Este tipo de comunicacion notifica al resto de participantes el estado en el que un agentes se encuentra, por ejemplo iniciando, esperando, procesando, etc. 
-    \item \textbf{Notificacion de finalizacion: }Al terminar sus tareas de forma exitosa, los agentes pueden notificarlo entre si para estar listos a comenzar un nuevo monitoreo.
-   \end{itemize}
+  \begin{figure}[H]
+     \centering
+     \includegraphics{finalizacion-correcta-usecase}
+     \caption{Diseño simple UML de finalizacion}
+     \label{fig:mi_etiqueta3}
+   \end{figure}
 
- \subsubsection{Situaciones para dar respuesta}
-  Muy relacionado a los situaciones anteriores, las respuestas que hay que dar pueden ser las siguientes:
-  \begin{itemize}
-    \item \textbf{Invalidez de una propiedad: }La principal respuesta que este sistema tiene que ofrecer es la terminacion de los agentes que siguen ejecutandose a pesar de que el monitor haya encontrado un veredicto fallido, permitiendo asi ahorrar recursos.
-    \item \textbf{Arranque desincronizado: }Existe la posibilidad de que se empiecen a generar eventos antes de que el monitor este recibiendolos. Para esto la respuesta que se busca es un bloque preventivo hasta que el monitor notifique que esta listo para recibir eventos.
-    \item \textbf{Fin de eventos: }Cuando se inyectan eventos y se alcanza el final del archivo, la respuesta que se busca es que se envie una instruccion de finalizacion a todos los agentes para que se pueda concluir el trabajo de los agentes para esos eventos y se pueda generar correctamente el analisis. 
-  \end{itemize}
+ \subsubsection{Finalizacion correcta}
+  \begin{figure}[H]
+     \centering
+     \includegraphics[width=\textwidth]{finalizacion-correcta-interaccion}
+     \caption{Diseño detallado UML de la finalizacion correcta del sistema}
+     \label{fig:mi_etiqueta4}
+   \end{figure}
 
- \subsubsection{Diseño Arquitectural}
-  Establecidas las situaciones, comunicaciones y casos de uso se presenta el siguiente diseño arquitectural basado en las vistas logicas recomendadas por \cite{booch98}:
-  \begin{itemize}
-    \item \textbf{Use-case view: }
-      
-      La \emph{Figura 3} muestra el nuevo comportamiento del sistema con los canales de control.
-    \begin{figure}[H]
-      \centering
-      \includegraphics[width=\textwidth]{general-use-case-view}
-      \caption{Punto de vista General de Casos de Uso}
-      \label{fig:mi_etiqueta3}
-    \end{figure}
-    
-      La \emph{Figura 4} explicita como funciona el sistema actualmente.
-    \begin{figure}[H]
-      \centering
-      \includegraphics[width=\textwidth]{current-use-case-view}
-      \caption{La herramienta actualmente}
-      \label{fig:mi_etiqueta6}
-    \end{figure}
-    
+ \subsubsection{Error fatal en monitor}
+  \begin{figure}[H]
+     \centering
+     \includegraphics[width=\textwidth]{error-monitor-interaccion}
+     \caption{Diseño detallado UML de error fatal en el monitor}
+     \label{fig:mi_etiqueta5}
+   \end{figure}
 
-      La \emph{Figura 5} establece como se utiliza el canal de control para abortar la ejecucion.
-    \begin{figure}[H]
-      \centering
-      \includegraphics[width=\textwidth]{poison-pill-use-case-view}
-      \caption{Implementacion Poison Pill}
-      \label{fig:mi_etiqueta7}
-    \end{figure}
+ \subsubsection{Error fatal en agentes}
+  \begin{figure}[H]
+     \centering
+     \includegraphics[width=\textwidth]{error-agentes-interaccion}
+     \caption{Diseño detallado UML de error fatal en agentes}
+     \label{fig:mi_etiqueta6}
+   \end{figure}
+ 
+ \subsubsection{Error fatal en reporter}
+  \begin{figure}[H]
+     \centering
+     \includegraphics[width=\textwidth]{error-reporter-interaccion}
+     \caption{Diseño detallado UML de error fatal en el reporter}
+     \label{fig:mi_etiqueta7}
+   \end{figure}
 
-      La \emph{Figura 6} muestra como se utiliza el canal de control para sincronizar el inicio de los agentes.
-    \begin{figure}[H]
-      \centering
-      \includegraphics[width=\textwidth]{handshake-use-case-view}
-      \caption{Implementacion con Sincronizacion de inicio}
-      \label{fig:mi_etiqueta8}
-    \end{figure}
-      
-      La \emph{Figura 7} muestra como se utiliza el canal de control para controlar la finalizacion de los agentes.
-    \begin{figure}[H]
-      \centering
-      \includegraphics[width=\textwidth]{finalizacion-use-case-view}
-      \caption{Implementacion con finalizacion ordenada}
-      \label{fig:mi_etiqueta9}
-    \end{figure}
-      
-      En la \emph{Figura 8} se puede observar como es posible intercambiar el RT-Reporter por una inyeccion de eventos manteniendo el funcionamiento del sistema.
-    \begin{figure}[H]
-      \centering
-      \includegraphics[width=\textwidth]{inyeccion-use-case-view}
-      \caption{Reemplazo del RT-Reporter por eventos inyectados}
-      \label{fig:mi_etiqueta10}
-    \end{figure}
-    
-    \item \textbf{Design view: }
-    \begin{figure}[H]
-      \centering
-      \includegraphics[width=\textwidth]{general-design-view}
-      \caption{Punto de vista del Diseño estructural}
-      \label{fig:mi_etiqueta4}
-    \end{figure}
-    
-    \item \textbf{Process view: }
-    \begin{figure}[H]
-      \centering
-      \includegraphics[width=\textwidth]{general-process-view}
-      \caption{Punto de vista de los Procesos}
-      \label{fig:mi_etiqueta5}
-    \end{figure}
+ \subsubsection{Reseña}
+ Viendo los diagramas de uso de caso, se puede ver que la terminacion del sistema se realiza de forma "desprolija":
+ \begin{itemize}
+   \item En la finalizacion correcta, los agentes y el monitor se terminan de ejecutar de forma limpia pero el \emph{RT-Reporter} sigue ejecutandose hasta la terminacion manual de dicho proceso. 
+   \item En el error fatal del monitor pasa algo similar que en la finalizacion correcta, solamente que ahora el \emph{RT-Reporter} sigue trasmietiendo eventos sin saber que no se estan procesando. 
+   \item En el error fatal de los agentes, debido a que ellos no tienen forma de publicar que fallaron, el resto del sistema sigue ejecutandose normalmente haciendo que el \emph{RT-Monitor} siga trasmitiendo veredictos y el \emph{RT-Reporter} siga trasmitiendo eventos.
+   \item En el error fatal del reporter, este no comunica que dejo de funcionar y el \emph{RT-Monitor} queda a la espera de nuevos eventos. 
+ \end{itemize}
+ En resumen, si bien el sistema actual funciona correctamente, este puede funcionar aun mejor pensando otra forma de interaccion para que el sistema termine su ejecucion de la forma mas prolija posible. 
 
-  \end{itemize}
+ \subsection{Propuesta}
+ Para solucionar estas complicaciones, se propone crear un \emph{Control Exhange}, similar al \emph{Event Exhange} y al \emph{Analysis Results Exhange} que se comunique con cada uno de los modulos para controlar este tipo de interrupciones.
+
 
 \bibliography{Referencias}
 \bibliographystyle{plain}

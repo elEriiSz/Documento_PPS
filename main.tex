@@ -144,8 +144,24 @@
  En resumen, si bien el sistema actual funciona correctamente, este puede funcionar aun mejor pensando otra forma de interaccion para que el sistema termine su ejecucion de la forma mas prolija posible. 
 
  \subsection{Propuesta}
- Para solucionar estas complicaciones, se propone crear un \emph{Control Exhange}, similar al \emph{Event Exhange} y al \emph{Analysis Results Exhange} que se comunique con cada uno de los modulos para controlar este tipo de interrupciones.
+ Para solucionar estas complicaciones, se propone crear un \emph{Control Exhange}, similar al \emph{Event Exhange} y al \emph{Analysis Results Exhange} que se comunique con cada uno de los modulos para controlar este tipo de interrupciones. Dicho \emph{exchange} tendriacomo subscriptor y consumidor a todos los modulos cuyas finalizaciones cambien la funcionalidad del sistema, como lo puede ser el \emph{Results logger, Event reporter, etc}.
 
+ \subsubsection{Vista de caso de uso}
+  \begin{figure}[H]
+     \centering
+     \includegraphics[width=\textwidth]{proposed-use-case-view}
+     \caption{Diseño simplificado de como se tiene que comportar el sistema}
+     \label{fig:mi_etiqueta8}
+   \end{figure}
+ 
+  \begin{figure}[H]
+     \centering
+     \includegraphics[width=\textwidth]{detailed-proposed-use-case-view}
+     \caption{Diseño detallado de como se tiene que comportar el sistema}
+     \label{fig:mi_etiqueta9}
+   \end{figure}
+
+ \subsubsection{Vi}
 
 \bibliography{Referencias}
 \bibliographystyle{plain}

@@ -146,7 +146,7 @@
  \subsection{Propuesta}
  Para solucionar estas complicaciones, se propone crear un \emph{Control Exhange}, similar al \emph{Event Exhange} y al \emph{Analysis Results Exhange} que se comunique con cada uno de los modulos para controlar este tipo de interrupciones. Dicho \emph{exchange} tendriacomo subscriptor y consumidor a todos los modulos cuyas finalizaciones cambien la funcionalidad del sistema, como lo puede ser el \emph{Results logger, Event reporter, etc}.
 
- \subsubsection{Vista de caso de uso}
+ \subsubsection{Vistas de caso de uso}
   \begin{figure}[H]
      \centering
      \includegraphics[width=\textwidth]{proposed-use-case-view}
@@ -161,7 +161,35 @@
      \label{fig:mi_etiqueta9}
    \end{figure}
 
- \subsubsection{Vi}
+ \subsubsection{Vistas de implementacion}
+  \begin{figure}[H]
+     \centering
+     \includegraphics[width=\textwidth]{propuesta-finalizacion-correcta-interaccion}
+     \caption{Vista propuesta de la interaccion frente a una finalizacion correcta}
+     \label{fig:mi_etiqueta10}
+   \end{figure}
+  
+  \begin{figure}[H]
+     \centering
+     \includegraphics[width=\textwidth]{propuesta-error-monitor-interaccion}
+     \caption{Vista propuesta de la interaccion frente a un error en el monitor}
+     \label{fig:mi_etiqueta11}
+   \end{figure}
+
+  \begin{figure}[H]
+     \centering
+     \includegraphics[width=\textwidth]{propuesta-error-agentes-interaccion}
+     \caption{Vista propuesta de la interaccion frente a un error en los agentes}
+     \label{fig:mi_etiqueta12}
+   \end{figure}
+
+  \begin{figure}[H]
+     \centering
+     \includegraphics[width=\textwidth]{propuesta-error-reporter-interaccion}
+     \caption{Vista propuesta de la interaccion frente a un error en el reporter}
+     \label{fig:mi_etiqueta12}
+   \end{figure}
+
 
 \bibliography{Referencias}
 \bibliographystyle{plain}
